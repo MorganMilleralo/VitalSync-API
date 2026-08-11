@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>VitalSync - Panel de Alertas Médicas</title>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #121212;
+        color: #fff;
+        padding: 30px;
+      }
+      .card {
+        background: #1e1e1e;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        margin-bottom: 15px;
+      }
+      .alert {
+        background: #5c1d1d;
+        border-left: 5px solid #ff4d4d;
+        padding: 15px;
+        margin-top: 10px;
+        border-radius: 4px;
+      }
+      .status {
+        font-weight: bold;
+        color: #4caf50;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🏥 VitalSync - Dashboard de Emergencias</h1>
+    <div class="card">
+      <p>
+        Estado del Monitor:
+        <span id="connection-status" class="status">Conectando...</span>
+      </p>
+    </div>
+
+    <h2>🚨 Alertas Críticas en Vivo:</h2>
+    <div id="alerts-container">
+      <p style="color: #888">Esperando señales de emergencia...</p>
+    </div>
+
+    <script>
+      // Nos conectamos a tu servidor Node.js por WebSockets
+      const socket = io("http://localhost:3000");
+
+      const statusEl = document.getElementById("connection-status");
+      const container = document.getElementById("alerts-container");
+
+      socket.on("connect", () => {
+        statusEl.innerText = "🟢 Conectado en Tiempo Real";
+        statusEl.style.color = "#4CAF50";
+      });
+
+      socket.on("disconnect", () => {
+        statusEl.innerText = "🔴 Desconectado del Servidor";
+        statusEl.style.color = "#ff4d4d";
+      });
+
+      // Escuchamos el evento de alerta médica que programamos en el backend
+      socket.on("alerta_medica", (data) => {
+        const alertBox = document.createElement("div");
+        alertBox.className = "alert";
+        alertBox.innerHTML = `
+                <h3>⚠️ ${data.mensaje}</h3>
+                <p><strong>Paciente ID:</strong> ${data.paciente_id}</p>
+                <p><strong>Ritmo Cardíaco:</strong> ${data.ritmo_cardiaco} bpm</p>
+                <p><strong>Nivel de Oxígeno:</strong> ${data.nivel_oxigeno}%</p>
+                <p><strong>Diagnóstico:</strong> ${data.alertas.join(", ")}</p>
+                <small>${new Date().toLocaleTimeString()}</small>
+            `;
+        container.prepend(alertBox);
+      });
+    </script>
+  </body>
+</html>
