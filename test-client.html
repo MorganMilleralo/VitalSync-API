@@ -29,53 +29,116 @@
         font-weight: bold;
         color: #4caf50;
       }
+      input {
+        padding: 8px;
+        margin-right: 8px;
+        border-radius: 4px;
+        border: none;
+      }
+      button {
+        padding: 8px 16px;
+        border-radius: 4px;
+        border: none;
+        background: #4caf50;
+        color: #fff;
+        cursor: pointer;
+      }
     </style>
   </head>
   <body>
-    <h1>🏥 VitalSync - Dashboard de Emergencias</h1>
-    <div class="card">
+    <h1>VitalSync - Dashboard de Emergencias</h1>
+
+    <div class="card" id="login-card">
+      <h3>Iniciar sesión</h3>
+      <input id="usuario" placeholder="usuario" value="admin" />
+      <input
+        id="password"
+        type="password"
+        placeholder="password"
+        value="1234"
+      />
+      <button onclick="login()">Entrar</button>
+      <p id="login-error" style="color: #ff4d4d"></p>
+    </div>
+
+    <div class="card" id="dashboard-card" style="display: none">
       <p>
         Estado del Monitor:
         <span id="connection-status" class="status">Conectando...</span>
       </p>
     </div>
 
-    <h2>🚨 Alertas Críticas en Vivo:</h2>
+    <h2>Alertas Críticas en Vivo:</h2>
     <div id="alerts-container">
       <p style="color: #888">Esperando señales de emergencia...</p>
     </div>
 
     <script>
-      // Nos conectamos a tu servidor Node.js por WebSockets
-      const socket = io("http://localhost:3000");
+      const API_URL = "http://localhost:3000";
+      let socket;
 
-      const statusEl = document.getElementById("connection-status");
-      const container = document.getElementById("alerts-container");
+      async function login() {
+        const usuario = document.getElementById("usuario").value;
+        const password = document.getElementById("password").value;
+        const errorEl = document.getElementById("login-error");
+        errorEl.innerText = "";
 
-      socket.on("connect", () => {
-        statusEl.innerText = "🟢 Conectado en Tiempo Real";
-        statusEl.style.color = "#4CAF50";
-      });
+        try {
+          const res = await fetch(`${API_URL}/api/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ usuario, password }),
+          });
+          const data = await res.json();
 
-      socket.on("disconnect", () => {
-        statusEl.innerText = "🔴 Desconectado del Servidor";
-        statusEl.style.color = "#ff4d4d";
-      });
+          if (!res.ok) {
+            errorEl.innerText = data.error || "Error al iniciar sesión";
+            return;
+          }
 
-      // Escuchamos el evento de alerta médica que programamos en el backend
-      socket.on("alerta_medica", (data) => {
-        const alertBox = document.createElement("div");
-        alertBox.className = "alert";
-        alertBox.innerHTML = `
-                <h3>⚠️ ${data.mensaje}</h3>
-                <p><strong>Paciente ID:</strong> ${data.paciente_id}</p>
-                <p><strong>Ritmo Cardíaco:</strong> ${data.ritmo_cardiaco} bpm</p>
-                <p><strong>Nivel de Oxígeno:</strong> ${data.nivel_oxigeno}%</p>
-                <p><strong>Diagnóstico:</strong> ${data.alertas.join(", ")}</p>
-                <small>${new Date().toLocaleTimeString()}</small>
-            `;
-        container.prepend(alertBox);
-      });
+          document.getElementById("login-card").style.display = "none";
+          document.getElementById("dashboard-card").style.display = "block";
+          conectarSocket(data.token);
+        } catch (error) {
+          errorEl.innerText = "No se pudo conectar con la API";
+        }
+      }
+
+      function conectarSocket(token) {
+        //El socket ahora exige el mismo JWT que la API REST.
+        socket = io(API_URL, { auth: { token } });
+
+        const statusEl = document.getElementById("connection-status");
+        const container = document.getElementById("alerts-container");
+
+        socket.on("connect", () => {
+          statusEl.innerText = "✓ Conectado en Tiempo Real";
+          statusEl.style.color = "#4CAF50";
+        });
+
+        socket.on("disconnect", () => {
+          statusEl.innerText = "X Desconectado del Servidor";
+          statusEl.style.color = "#ff4d4d";
+        });
+
+        socket.on("connect_error", () => {
+          statusEl.innerText = "△ Error de autenticación en el socket";
+          statusEl.style.color = "#ff9800";
+        });
+
+        socket.on("alerta_medica", (data) => {
+          const alertBox = document.createElement("div");
+          alertBox.className = "alert";
+          alertBox.innerHTML = `
+            <h3>△Alerta - Paciente ${data.paciente_id}</h3>
+            <p><strong>Ritmo Cardíaco:</strong> ${data.ritmo_cardiaco} bpm</p>
+            <p><strong>Nivel de Oxígeno:</strong> ${data.nivel_oxigeno}%</p>
+            <p><strong>Diagnóstico:</strong> ${data.alertas.join(", ")}</p>
+            <small>${new Date(data.fecha).toLocaleTimeString()}</small>
+          `;
+          container.prepend(alertBox);
+        });
+      }
     </script>
   </body>
 </html>
