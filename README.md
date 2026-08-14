@@ -2,15 +2,27 @@
 
 VitalSync es un backend robusto de telemetría médica diseñado para procesar signos vitales en tiempo real, evaluarlos mediante un motor de reglas y emitir alertas críticas a sistemas conectados.
 
-## Tecnologías Core
+## Características Principales (Nivel Semi-Senior)
 
-- **Node.js & Express:** Arquitectura RESTful.
-- **MySQL & Docker:** Infraestructura aislada y persistencia de datos.
-- **Socket.io (WebSockets):** Emisión de alertas médicas en tiempo real.
-- **Infraestructura como Código:** Script de auto-construcción de base de datos.
+- **Arquitectura Limpia (Clean Architecture):** Separación clara en capas (Routes, Controllers, Services, Repositories).
+- **Seguridad:** Autenticación con JWT, contraseñas encriptadas (Bcrypt), protección contra fuerza bruta (Rate Limit) y validación estricta de esquemas (Zod).
+- **Motor de Reglas:** Lógica de negocio que detecta anomalías matemáticas en vivo (Taquicardia, Bradicardia, Hipoxemia).
+- **Eventos en Tiempo Real:** WebSockets (`socket.io`) protegidos por token para empujar alertas críticas al instante al frontend.
+- **Documentación Interactiva:** Integración nativa con Swagger / OpenAPI (`/api/docs`).
+- **Testing & DevOps:** Contenedorización con Docker, tests automatizados (Jest + Supertest) y pipeline de Integración Continua (CI) con GitHub Actions.
 
-## Características del MVP
+## Stack Tecnológico
 
-1. **Ingesta de Datos:** Recepción constante de JSON biométrico.
-2. **Motor de Reglas:** Lógica matemática que detecta anomalías (Bradicardia, Taquicardia, Hipoxemia).
-3. **Alertas Push:** Envío instantáneo de notificaciones a clientes conectados al detectar rangos críticos.
+- **Core:** Node.js, Express.js
+- **Base de Datos:** MySQL 8.0 (vía Docker Compose)
+- **Tiempo Real:** Socket.io
+- **Seguridad:** JSON Web Tokens (JWT), Bcryptjs, Helmet, Express-rate-limit
+- **DevOps:** Jest, Docker, GitHub Actions
+
+## Instalación y Uso Local
+
+1. **Clonar el repositorio y preparar el entorno:**
+   git clone [https://github.com/MorganMilleralo/VitalSync-API.git](https://github.com/MorganMilleralo/VitalSync-API.git)
+   cd VitalSync-API
+   npm install
+   cp .env.example .env
