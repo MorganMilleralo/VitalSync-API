@@ -16,7 +16,7 @@ function evaluarReglas({ ritmo_cardiaco, nivel_oxigeno }) {
   }
 
   return {
-    estado: alertas.length > 0 ? "Crítico 🚨" : "Estable ✅",
+    estado: alertas.length > 0 ? "Crítico X" : "Estable ✓",
     alertas,
   };
 }
